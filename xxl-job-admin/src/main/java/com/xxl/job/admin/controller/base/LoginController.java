@@ -1,6 +1,8 @@
 package com.xxl.job.admin.controller.base;
 
+import com.xxl.job.admin.mapper.XxlJobTenantMapper;
 import com.xxl.job.admin.mapper.XxlJobUserMapper;
+import com.xxl.job.admin.model.XxlJobTenant;
 import com.xxl.job.admin.model.XxlJobUser;
 import com.xxl.job.admin.util.I18nUtil;
 import com.xxl.sso.core.annotation.XxlSso;
@@ -20,6 +22,8 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.servlet.ModelAndView;
 import org.springframework.web.servlet.view.RedirectView;
 
+import java.util.List;
+
 /**
  * index controller
  * @author xuxueli 2015-12-19 16:13:16
@@ -30,6 +34,9 @@ public class LoginController {
 
 	@Resource
 	private XxlJobUserMapper xxlJobUserMapper;
+
+	@Resource
+	private XxlJobTenantMapper xxlJobTenantMapper;
 
 	@RequestMapping("/login")
 	@XxlSso(login = false)
@@ -45,10 +52,18 @@ public class LoginController {
 		return new ModelAndView("base/login");
 	}
 
+	@RequestMapping("/tenants")
+	@ResponseBody
+	@XxlSso(login = false)
+	public Response<List<XxlJobTenant>> getTenants() {
+		List<XxlJobTenant> tenants = xxlJobTenantMapper.findAll();
+		return Response.ofSuccess(tenants);
+	}
+
 	@RequestMapping(value="/doLogin", method=RequestMethod.POST)
 	@ResponseBody
 	@XxlSso(login=false)
-	public Response<String> doLogin(HttpServletRequest request, HttpServletResponse response, String userName, String password, String ifRemember){
+	public Response<String> doLogin(HttpServletRequest request, HttpServletResponse response, String tenantCode, String userName, String password, String ifRemember){
 
 		// param
 		boolean ifRem = StringTool.isNotBlank(ifRemember) && "on".equals(ifRemember);
@@ -56,10 +71,25 @@ public class LoginController {
 			return Response.ofFail( I18nUtil.getString("login_param_empty") );
 		}
 
+		// valid tenant
+		Integer tenantId = null;
+		if (StringTool.isNotBlank(tenantCode)) {
+			XxlJobTenant tenant = xxlJobTenantMapper.loadByTenantCode(tenantCode);
+			if (tenant == null) {
+				return Response.ofFail( I18nUtil.getString("login_tenant_invalid") );
+			}
+			tenantId = tenant.getId();
+		}
+
 		// valid user、status
 		XxlJobUser xxlJobUser = xxlJobUserMapper.loadByUserName(userName);
 		if (xxlJobUser == null) {
 			return Response.ofFail( I18nUtil.getString("login_param_invalid") );
+		}
+
+		// valid tenant for user
+		if (tenantId != null && !tenantId.equals(xxlJobUser.getTenantId())) {
+			return Response.ofFail( I18nUtil.getString("login_tenant_mismatch") );
 		}
 
 		// valid passowrd
@@ -71,6 +101,8 @@ public class LoginController {
 		// xxl-sso, do login
 		LoginInfo loginInfo = new LoginInfo(String.valueOf(xxlJobUser.getId()), UUIDTool.getSimpleUUID());
 		Response<String> result= XxlSsoHelper.loginWithCookie(loginInfo, response, ifRem);
+
+		request.getSession().setAttribute("tenantId", xxlJobUser.getTenantId());
 
 		return Response.of(result.getCode(), result.getMsg());
 	}

@@ -1,5 +1,9 @@
 package com.xxl.job.admin.model;
 
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableName;
 import com.xxl.tool.core.StringTool;
 
 import java.util.ArrayList;
@@ -10,9 +14,14 @@ import java.util.List;
 /**
  * Created by xuxueli on 16/9/30.
  */
+@TableName("xxl_job_group")
 public class XxlJobGroup {
 
+    @TableId(type = IdType.AUTO)
     private int id;
+    @TableField("tenant_id")
+    private Integer tenantId;
+    @TableField("app_name")
     private String appname;
     private String title;
     private int addressType;        // 执行器地址类型：0=自动注册、1=手动录入
@@ -34,6 +43,14 @@ public class XxlJobGroup {
 
     public void setId(int id) {
         this.id = id;
+    }
+
+    public Integer getTenantId() {
+        return tenantId;
+    }
+
+    public void setTenantId(Integer tenantId) {
+        this.tenantId = tenantId;
     }
 
     public String getAppname() {

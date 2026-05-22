@@ -22,6 +22,12 @@
 			<div class="login-box-body">
 				<p class="login-box-msg">${I18n.admin_name}</p>
 				<div class="form-group has-feedback">
+	            	<select name="tenantCode" class="form-control" id="tenantCode">
+	            		<option value="">${I18n.login_select_tenant}</option>
+	            	</select>
+	            	<span class="glyphicon glyphicon-building form-control-feedback"></span>
+				</div>
+				<div class="form-group has-feedback">
 	            	<input type="text" name="userName" class="form-control" placeholder="${I18n.login_username_placeholder}"  maxlength="20" >
 	            	<span class="glyphicon glyphicon-envelope form-control-feedback"></span>
 				</div>
@@ -57,6 +63,16 @@ $(function () {
 		checkboxClass: 'icheckbox_square-blue',
 		radioClass: 'iradio_square-blue',
 		increaseArea: '20%' // optional
+	});
+
+	// load tenant list
+	$.get(base_url + "/auth/tenants", function(data) {
+		if (data.code === 200 && data.data) {
+			var tenantSelect = $("#tenantCode");
+			$.each(data.data, function(index, tenant) {
+				tenantSelect.append("<option value='" + tenant.tenantCode + "'>" + tenant.tenantName + "</option>");
+			});
+		}
 	});
 
 	// login Form Valid

@@ -1,12 +1,13 @@
 package com.xxl.job.admin.mapper;
 
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.xxl.job.admin.model.XxlJobTenant;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 import java.util.List;
 
 @Mapper
-public interface XxlJobTenantMapper {
+public interface XxlJobTenantMapper extends BaseMapper<XxlJobTenant> {
 
     public List<XxlJobTenant> pageList(@Param("offset") int offset,
                                        @Param("pagesize") int pagesize,

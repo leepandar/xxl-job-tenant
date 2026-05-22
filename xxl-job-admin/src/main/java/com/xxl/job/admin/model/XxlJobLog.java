@@ -1,14 +1,21 @@
 package com.xxl.job.admin.model;
 
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableName;
 import java.util.Date;
 
 /**
  * xxl-job log, used to track trigger process
  * @author xuxueli  2015-12-19 23:19:09
  */
+@TableName("xxl_job_log")
 public class XxlJobLog {
-	
+	@TableId(type = IdType.AUTO)
 	private long id;
+	@TableField("tenant_id")
+	private Integer tenantId;
 	
 	// job info
 	private int jobGroup;
@@ -40,6 +47,14 @@ public class XxlJobLog {
 
 	public void setId(long id) {
 		this.id = id;
+	}
+
+	public Integer getTenantId() {
+		return tenantId;
+	}
+
+	public void setTenantId(Integer tenantId) {
+		this.tenantId = tenantId;
 	}
 
 	public int getJobGroup() {

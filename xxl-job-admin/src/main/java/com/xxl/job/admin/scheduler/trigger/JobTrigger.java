@@ -154,6 +154,7 @@ public class JobTrigger {
 
         // 2、init trigger-param
         TriggerRequest triggerParam = new TriggerRequest();
+        triggerParam.setTenantId(jobInfo.getTenantId());
         triggerParam.setJobId(jobInfo.getId());
         triggerParam.setExecutorHandler(jobInfo.getExecutorHandler());
         triggerParam.setExecutorParams(jobInfo.getExecutorParam());

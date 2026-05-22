@@ -1,5 +1,9 @@
 package com.xxl.job.admin.model;
 
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableName;
 import java.util.Date;
 
 /**
@@ -7,10 +11,13 @@ import java.util.Date;
  *
  * @author xuxueli  2016-1-12 18:25:49
  */
+@TableName("xxl_job_info")
 public class XxlJobInfo {
-	
+	@TableId(type = IdType.AUTO)
 	private int id;				// 主键ID
-	
+	@TableField("tenant_id")
+	private Integer tenantId;
+	@TableField("job_group")
 	private int jobGroup;		// 执行器主键ID
 	private String jobDesc;
 	
@@ -49,6 +56,14 @@ public class XxlJobInfo {
 
 	public void setId(int id) {
 		this.id = id;
+	}
+
+	public Integer getTenantId() {
+		return tenantId;
+	}
+
+	public void setTenantId(Integer tenantId) {
+		this.tenantId = tenantId;
 	}
 
 	public int getJobGroup() {
