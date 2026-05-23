@@ -1,5 +1,6 @@
 package com.xxl.job.admin.controller.biz;
 
+import com.xxl.job.admin.config.TenantContextHolder;
 import com.xxl.job.admin.constant.Consts;
 import com.xxl.job.admin.mapper.XxlJobTenantMapper;
 import com.xxl.job.admin.model.XxlJobTenant;
@@ -21,12 +22,26 @@ import java.util.List;
 @RequestMapping("/tenant")
 public class TenantController {
 
+    private static final Integer DEFAULT_TENANT_ID = 1;
+
     @Resource
     private XxlJobTenantMapper xxlJobTenantMapper;
+
+    private Response<String> checkTenantPermission() {
+        Integer currentTenantId = TenantContextHolder.getTenantId();
+        if (currentTenantId == null || !DEFAULT_TENANT_ID.equals(currentTenantId)) {
+            return Response.ofFail("只有默认租户可以访问租户管理");
+        }
+        return null;
+    }
 
     @RequestMapping
     @XxlSso(role = Consts.ADMIN_ROLE)
     public String index(Model model) {
+        Response<String> checkResult = checkTenantPermission();
+        if (checkResult != null) {
+            return "error";
+        }
         return "biz/tenant.list";
     }
 
@@ -38,6 +53,11 @@ public class TenantController {
                                                       @RequestParam(required = false) String tenantCode,
                                                       @RequestParam(required = false) String tenantName,
                                                       @RequestParam(required = false, defaultValue = "-1") int status) {
+
+        Response<String> checkResult = checkTenantPermission();
+        if (checkResult != null) {
+            return Response.ofFail(checkResult.getMsg());
+        }
 
         List<XxlJobTenant> list = xxlJobTenantMapper.pageList(offset, pagesize, tenantCode, tenantName, status);
         int list_count = xxlJobTenantMapper.pageListCount(offset, pagesize, tenantCode, tenantName, status);
@@ -53,6 +73,11 @@ public class TenantController {
     @ResponseBody
     @XxlSso(role = Consts.ADMIN_ROLE)
     public Response<String> insert(XxlJobTenant xxlJobTenant) {
+
+        Response<String> checkResult = checkTenantPermission();
+        if (checkResult != null) {
+            return checkResult;
+        }
 
         if (StringTool.isBlank(xxlJobTenant.getTenantCode())) {
             return Response.ofFail("请输入租户编码");
@@ -83,6 +108,11 @@ public class TenantController {
     @XxlSso(role = Consts.ADMIN_ROLE)
     public Response<String> update(XxlJobTenant xxlJobTenant) {
 
+        Response<String> checkResult = checkTenantPermission();
+        if (checkResult != null) {
+            return checkResult;
+        }
+
         if (StringTool.isBlank(xxlJobTenant.getTenantName())) {
             return Response.ofFail("请输入租户名称");
         }
@@ -99,6 +129,11 @@ public class TenantController {
     @ResponseBody
     @XxlSso(role = Consts.ADMIN_ROLE)
     public Response<String> delete(@RequestParam("ids[]") List<Integer> ids) {
+
+        Response<String> checkResult = checkTenantPermission();
+        if (checkResult != null) {
+            return checkResult;
+        }
 
         if (CollectionTool.isEmpty(ids) || ids.size() != 1) {
             return Response.ofFail("请选择一条数据");
