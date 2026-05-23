@@ -3,10 +3,13 @@ package com.xxl.job.admin.controller.biz;
 import com.xxl.job.admin.config.TenantContextHolder;
 import com.xxl.job.admin.constant.Consts;
 import com.xxl.job.admin.mapper.XxlJobTenantMapper;
+import com.xxl.job.admin.mapper.XxlJobUserMapper;
 import com.xxl.job.admin.model.XxlJobTenant;
+import com.xxl.job.admin.model.XxlJobUser;
 import com.xxl.sso.core.annotation.XxlSso;
 import com.xxl.tool.core.CollectionTool;
 import com.xxl.tool.core.StringTool;
+import com.xxl.tool.crypto.Sha256Tool;
 import com.xxl.tool.response.PageModel;
 import com.xxl.tool.response.Response;
 import jakarta.annotation.Resource;
@@ -26,6 +29,9 @@ public class TenantController {
 
     @Resource
     private XxlJobTenantMapper xxlJobTenantMapper;
+
+    @Resource
+    private XxlJobUserMapper xxlJobUserMapper;
 
     private Response<String> checkTenantPermission() {
         Integer currentTenantId = TenantContextHolder.getTenantId();
@@ -100,7 +106,30 @@ public class TenantController {
         }
 
         xxlJobTenantMapper.save(xxlJobTenant);
+
+        createDefaultAdminUser(xxlJobTenant.getId(), xxlJobTenant.getTenantCode());
+
         return Response.ofSuccess();
+    }
+
+    private void createDefaultAdminUser(Integer tenantId, String tenantCode) {
+        String adminUsername = tenantCode + "_admin";
+        String defaultPassword = Sha256Tool.sha256("123456");
+
+        XxlJobUser adminUser = new XxlJobUser();
+        adminUser.setTenantId(tenantId);
+        adminUser.setUsername(adminUsername);
+        adminUser.setPassword(defaultPassword);
+        adminUser.setRole(1);
+        adminUser.setPermission(null);
+
+        Integer currentTenantId = TenantContextHolder.getTenantId();
+        try {
+            TenantContextHolder.setTenantId(tenantId);
+            xxlJobUserMapper.save(adminUser);
+        } finally {
+            TenantContextHolder.setTenantId(currentTenantId);
+        }
     }
 
     @RequestMapping("/update")
