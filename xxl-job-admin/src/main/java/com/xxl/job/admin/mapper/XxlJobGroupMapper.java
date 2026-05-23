@@ -13,7 +13,7 @@ import java.util.List;
 @Mapper
 public interface XxlJobGroupMapper extends BaseMapper<XxlJobGroup> {
 
-    public List<XxlJobGroup> findAll();
+    public List<XxlJobGroup> findAll(@Param("tenantId") Integer tenantId);
 
     public List<XxlJobGroup> findByAddressType(@Param("addressType") int addressType);
 
@@ -25,12 +25,14 @@ public interface XxlJobGroupMapper extends BaseMapper<XxlJobGroup> {
 
     public XxlJobGroup load(@Param("id") int id);
 
-    public List<XxlJobGroup> pageList(@Param("offset") int offset,
+    public List<XxlJobGroup> pageList(@Param("tenantId") Integer tenantId,
+                                      @Param("offset") int offset,
                                       @Param("pagesize") int pagesize,
                                       @Param("appname") String appname,
                                       @Param("title") String title);
 
-    public int pageListCount(@Param("offset") int offset,
+    public int pageListCount(@Param("tenantId") Integer tenantId,
+                             @Param("offset") int offset,
                              @Param("pagesize") int pagesize,
                              @Param("appname") String appname,
                              @Param("title") String title);

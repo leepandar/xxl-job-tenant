@@ -1,5 +1,6 @@
 package com.xxl.job.admin.controller.biz;
 
+import com.xxl.job.admin.config.TenantContextHolder;
 import com.xxl.job.admin.mapper.XxlJobGroupMapper;
 import com.xxl.job.admin.model.XxlJobGroup;
 import com.xxl.job.admin.model.XxlJobInfo;
@@ -58,7 +59,7 @@ public class JobInfoController {
 		model.addAttribute("MisfireStrategyEnum", MisfireStrategyEnum.values());	    			// 调度过期策略
 
 		// 执行器列表
-		List<XxlJobGroup> jobGroupListTotal =  xxlJobGroupMapper.findAll();
+		List<XxlJobGroup> jobGroupListTotal =  xxlJobGroupMapper.findAll(TenantContextHolder.getTenantId());
 
 		// filter group
 		List<XxlJobGroup> jobGroupList = JobGroupPermissionUtil.filterJobGroupByPermission(request, jobGroupListTotal);

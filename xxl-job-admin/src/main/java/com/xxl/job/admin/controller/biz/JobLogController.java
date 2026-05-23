@@ -1,5 +1,6 @@
 package com.xxl.job.admin.controller.biz;
 
+import com.xxl.job.admin.config.TenantContextHolder;
 import com.xxl.job.admin.mapper.XxlJobGroupMapper;
 import com.xxl.job.admin.mapper.XxlJobInfoMapper;
 import com.xxl.job.admin.mapper.XxlJobLogMapper;
@@ -64,7 +65,7 @@ public class JobLogController {
 
 		// 1、init JobGroupList
 		// find all jobGroup
-		List<XxlJobGroup> jobGroupListTotal =  xxlJobGroupMapper.findAll();
+		List<XxlJobGroup> jobGroupListTotal =  xxlJobGroupMapper.findAll(TenantContextHolder.getTenantId());
 
 		// filter JobGroupList
 		List<XxlJobGroup> jobGroupList = JobGroupPermissionUtil.filterJobGroupByPermission(request, jobGroupListTotal);
@@ -90,7 +91,7 @@ public class JobLogController {
 		}
 
 		// 4、init jobInfoList
-		List<XxlJobInfo> jobInfoList = xxlJobInfoMapper.getJobsByGroup(jobGroup);
+		List<XxlJobInfo> jobInfoList = xxlJobInfoMapper.getJobsByGroup(TenantContextHolder.getTenantId(), jobGroup);
 		List<Integer> jobIds = jobInfoList.stream().map(XxlJobInfo::getId).toList();
 
 		// 5、init JobId, default 0
@@ -137,8 +138,8 @@ public class JobLogController {
 		}
 		
 		// page query
-		List<XxlJobLog> list = xxlJobLogMapper.pageList(offset, pagesize, jobGroup, jobId, triggerTimeStart, triggerTimeEnd, logStatus);
-		int list_count = xxlJobLogMapper.pageListCount(offset, pagesize, jobGroup, jobId, triggerTimeStart, triggerTimeEnd, logStatus);
+		List<XxlJobLog> list = xxlJobLogMapper.pageList(TenantContextHolder.getTenantId(), offset, pagesize, jobGroup, jobId, triggerTimeStart, triggerTimeEnd, logStatus);
+		int list_count = xxlJobLogMapper.pageListCount(TenantContextHolder.getTenantId(), offset, pagesize, jobGroup, jobId, triggerTimeStart, triggerTimeEnd, logStatus);
 
 		// package result
 		PageModel<XxlJobLog> pageModel = new PageModel<>();

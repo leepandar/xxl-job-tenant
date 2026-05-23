@@ -12,6 +12,13 @@ public class XxlJobContext {
     public static final int HANDLE_CODE_FAIL = 500;
     public static final int HANDLE_CODE_TIMEOUT = 502;
 
+    // ---------------------- tenant info ----------------------
+
+    /**
+     * tenant id
+     */
+    private final Integer tenantId;
+
     // ---------------------- base info ----------------------
 
     /**
@@ -71,13 +78,15 @@ public class XxlJobContext {
     private String handleMsg;
 
 
-    public XxlJobContext(long jobId,
+    public XxlJobContext(Integer tenantId,
+                         long jobId,
                          String jobParam,
                          long logId,
                          long logDateTime,
                          String logFileName,
                          int shardIndex, 
                          int shardTotal) {
+        this.tenantId = tenantId;
         this.jobId = jobId;
         this.jobParam = jobParam;
         this.logId = logId;
@@ -87,6 +96,10 @@ public class XxlJobContext {
         this.shardTotal = shardTotal;
 
         this.handleCode = HANDLE_CODE_SUCCESS;  // default success
+    }
+
+    public Integer getTenantId() {
+        return tenantId;
     }
 
     public long getJobId() {

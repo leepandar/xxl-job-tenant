@@ -1,5 +1,6 @@
 package com.xxl.job.admin.controller.biz;
 
+import com.xxl.job.admin.config.TenantContextHolder;
 import com.xxl.job.admin.constant.Consts;
 import com.xxl.job.admin.mapper.XxlJobGroupMapper;
 import com.xxl.job.admin.mapper.XxlJobUserMapper;
@@ -43,7 +44,7 @@ public class JobUserController {
     public String index(Model model) {
 
         // 执行器列表
-        List<XxlJobGroup> groupList = xxlJobGroupMapper.findAll();
+        List<XxlJobGroup> groupList = xxlJobGroupMapper.findAll(TenantContextHolder.getTenantId());
         model.addAttribute("groupList", groupList);
 
         return "biz/user.list";
@@ -58,8 +59,8 @@ public class JobUserController {
                                                     @RequestParam int role) {
 
         // page list
-        List<XxlJobUser> list = xxlJobUserMapper.pageList(offset, pagesize, username, role);
-        int list_count = xxlJobUserMapper.pageListCount(offset, pagesize, username, role);
+        List<XxlJobUser> list = xxlJobUserMapper.pageList(TenantContextHolder.getTenantId(), offset, pagesize, username, role);
+        int list_count = xxlJobUserMapper.pageListCount(TenantContextHolder.getTenantId(), offset, pagesize, username, role);
 
         // filter
         if (list!=null && !list.isEmpty()) {

@@ -12,9 +12,14 @@ public class TenantInterceptor implements HandlerInterceptor {
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
         Object tenantIdObj = request.getSession().getAttribute("tenantId");
+        Integer tenantId = null;
         if (tenantIdObj != null) {
-            TenantContextHolder.setTenantId((Integer) tenantIdObj);
+            tenantId = (Integer) tenantIdObj;
         }
+        if (tenantId == null) {
+            tenantId = 1; // default tenantId
+        }
+        TenantContextHolder.setTenantId(tenantId);
         return true;
     }
 

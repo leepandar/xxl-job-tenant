@@ -15,14 +15,16 @@ import java.util.List;
 @Mapper
 public interface XxlJobInfoMapper extends BaseMapper<XxlJobInfo> {
 
-	public List<XxlJobInfo> pageList(@Param("offset") int offset,
+	public List<XxlJobInfo> pageList(@Param("tenantId") Integer tenantId,
+									 @Param("offset") int offset,
 									 @Param("pagesize") int pagesize,
 									 @Param("jobGroup") int jobGroup,
 									 @Param("triggerStatus") int triggerStatus,
 									 @Param("jobDesc") String jobDesc,
 									 @Param("executorHandler") String executorHandler,
 									 @Param("author") String author);
-	public int pageListCount(@Param("offset") int offset,
+	public int pageListCount(@Param("tenantId") Integer tenantId,
+							 @Param("offset") int offset,
 							 @Param("pagesize") int pagesize,
 							 @Param("jobGroup") int jobGroup,
 							 @Param("triggerStatus") int triggerStatus,
@@ -38,7 +40,7 @@ public interface XxlJobInfoMapper extends BaseMapper<XxlJobInfo> {
 	
 	public int delete(@Param("id") long id);
 
-	public List<XxlJobInfo> getJobsByGroup(@Param("jobGroup") int jobGroup);
+	public List<XxlJobInfo> getJobsByGroup(@Param("tenantId") Integer tenantId, @Param("jobGroup") int jobGroup);
 
 	public int findAllCount();
 

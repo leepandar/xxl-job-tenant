@@ -1,128 +1,132 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
-	"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+  "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.xxl.job.admin.mapper.XxlJobTenantMapper">
 
-	<resultMap id="XxlJobTenant" type="com.xxl.job.admin.model.XxlJobTenant" >
-		<result column="id" property="id" />
-		<result column="tenant_code" property="tenantCode" />
-	    <result column="tenant_name" property="tenantName" />
-	    <result column="description" property="description" />
-	    <result column="status" property="status" />
-	    <result column="contact_name" property="contactName" />
-	    <result column="contact_phone" property="contactPhone" />
-	    <result column="contact_email" property="contactEmail" />
-	    <result column="create_time" property="createTime" />
-	    <result column="update_time" property="updateTime" />
-	</resultMap>
+  <resultMap id="XxlJobTenant" type="com.xxl.job.admin.model.XxlJobTenant">
+    <result column="id" property="id"/>
+    <result column="tenant_code" property="tenantCode"/>
+    <result column="tenant_name" property="tenantName"/>
+    <result column="description" property="description"/>
+    <result column="status" property="status"/>
+    <result column="contact_name" property="contactName"/>
+    <result column="contact_phone" property="contactPhone"/>
+    <result column="contact_email" property="contactEmail"/>
+    <result column="create_time" property="createTime"/>
+    <result column="update_time" property="updateTime"/>
+  </resultMap>
 
-	<sql id="Base_Column_List">
-		t.id,
-		t.tenant_code,
-		t.tenant_name,
-		t.description,
-		t.status,
-		t.contact_name,
-		t.contact_phone,
-		t.contact_email,
-		t.create_time,
-		t.update_time
-	</sql>
+  <sql id="Base_Column_List">
+    t.id,
+    t.tenant_code,
+    t.tenant_name,
+    t.description,
+    t.status,
+    t.contact_name,
+    t.contact_phone,
+    t.contact_email,
+    t.create_time,
+    t.update_time
+  </sql>
 
-	<select id="pageList" parameterType="java.util.HashMap" resultMap="XxlJobTenant">
-		SELECT <include refid="Base_Column_List" />
-		FROM xxl_job_tenant AS t
-		<trim prefix="WHERE" prefixOverrides="AND | OR" >
-			<if test="tenantCode != null and tenantCode != ''">
-				AND t.tenant_code like CONCAT(CONCAT('%', #{tenantCode}), '%')
-			</if>
-			<if test="tenantName != null and tenantName != ''">
-				AND t.tenant_name like CONCAT(CONCAT('%', #{tenantName}), '%')
-			</if>
-			<if test="status gt -1">
-				AND t.status = #{status}
-			</if>
-		</trim>
-		ORDER BY id DESC
-		LIMIT #{offset}, #{pagesize}
-	</select>
+  <select id="pageList" parameterType="java.util.HashMap" resultMap="XxlJobTenant">
+    SELECT
+    <include refid="Base_Column_List"/>
+    FROM xxl_job_tenant AS t
+    <trim prefix="WHERE" prefixOverrides="AND | OR">
+      <if test="tenantCode != null and tenantCode != ''">
+        AND t.tenant_code like CONCAT(CONCAT('%', #{tenantCode}), '%')
+      </if>
+      <if test="tenantName != null and tenantName != ''">
+        AND t.tenant_name like CONCAT(CONCAT('%', #{tenantName}), '%')
+      </if>
+      <if test="status gt -1">
+        AND t.status = #{status}
+      </if>
+    </trim>
+    ORDER BY id DESC
+    LIMIT #{offset}, #{pagesize}
+  </select>
 
-	<select id="pageListCount" parameterType="java.util.HashMap" resultType="int">
-		SELECT count(1)
-		FROM xxl_job_tenant AS t
-		<trim prefix="WHERE" prefixOverrides="AND | OR" >
-			<if test="tenantCode != null and tenantCode != ''">
-				AND t.tenant_code like CONCAT(CONCAT('%', #{tenantCode}), '%')
-			</if>
-			<if test="tenantName != null and tenantName != ''">
-				AND t.tenant_name like CONCAT(CONCAT('%', #{tenantName}), '%')
-			</if>
-			<if test="status gt -1">
-				AND t.status = #{status}
-			</if>
-		</trim>
-	</select>
+  <select id="pageListCount" parameterType="java.util.HashMap" resultType="int">
+    SELECT count(1)
+    FROM xxl_job_tenant AS t
+    <trim prefix="WHERE" prefixOverrides="AND | OR">
+      <if test="tenantCode != null and tenantCode != ''">
+        AND t.tenant_code like CONCAT(CONCAT('%', #{tenantCode}), '%')
+      </if>
+      <if test="tenantName != null and tenantName != ''">
+        AND t.tenant_name like CONCAT(CONCAT('%', #{tenantName}), '%')
+      </if>
+      <if test="status gt -1">
+        AND t.status = #{status}
+      </if>
+    </trim>
+  </select>
 
-	<select id="loadByTenantCode" parameterType="java.util.HashMap" resultMap="XxlJobTenant">
-		SELECT <include refid="Base_Column_List" />
-		FROM xxl_job_tenant AS t
-		WHERE t.tenant_code = #{tenantCode}
-	</select>
+  <select id="loadByTenantCode" parameterType="java.util.HashMap" resultMap="XxlJobTenant">
+    SELECT
+    <include refid="Base_Column_List"/>
+    FROM xxl_job_tenant AS t
+    WHERE t.tenant_code = #{tenantCode}
+  </select>
 
-	<select id="loadById" parameterType="java.util.HashMap" resultMap="XxlJobTenant">
-		SELECT <include refid="Base_Column_List" />
-		FROM xxl_job_tenant AS t
-		WHERE t.id = #{id}
-	</select>
+  <select id="loadById" parameterType="java.util.HashMap" resultMap="XxlJobTenant">
+    SELECT
+    <include refid="Base_Column_List"/>
+    FROM xxl_job_tenant AS t
+    WHERE t.id = #{id}
+  </select>
 
-	<select id="findAll" resultMap="XxlJobTenant">
-		SELECT <include refid="Base_Column_List" />
-		FROM xxl_job_tenant AS t
-		WHERE t.status = 1
-		ORDER BY id ASC
-	</select>
+  <select id="findAll" resultMap="XxlJobTenant">
+    SELECT
+    <include refid="Base_Column_List"/>
+    FROM xxl_job_tenant AS t
+    WHERE t.status = 1
+    ORDER BY id ASC
+  </select>
 
-	<insert id="save" parameterType="com.xxl.job.admin.model.XxlJobTenant" useGeneratedKeys="true" keyProperty="id" >
-		INSERT INTO xxl_job_tenant (
-			tenant_code,
-			tenant_name,
-			description,
-			status,
-			contact_name,
-			contact_phone,
-			contact_email,
-			create_time,
-			update_time
-		) VALUES (
-			#{tenantCode},
-			#{tenantName},
-			#{description},
-			#{status},
-			#{contactName},
-			#{contactPhone},
-			#{contactEmail},
-			NOW(),
-			NOW()
-		);
-	</insert>
+  <insert id="save" parameterType="com.xxl.job.admin.model.XxlJobTenant" useGeneratedKeys="true" keyProperty="id">
+    INSERT INTO xxl_job_tenant (
+    tenant_code,
+    tenant_name,
+    description,
+    status,
+    contact_name,
+    contact_phone,
+    contact_email,
+    create_time,
+    update_time
+    ) VALUES (
+    #{tenantCode},
+    #{tenantName},
+    #{description},
+    #{status},
+    #{contactName},
+    #{contactPhone},
+    #{contactEmail},
+    NOW(),
+    NOW()
+    );
+  </insert>
 
-	<update id="update" parameterType="com.xxl.job.admin.model.XxlJobTenant" >
-		UPDATE xxl_job_tenant
-		SET
-			tenant_name = #{tenantName},
-			description = #{description},
-			status = #{status},
-			contact_name = #{contactName},
-			contact_phone = #{contactPhone},
-			contact_email = #{contactEmail},
-			update_time = NOW()
-		WHERE id = #{id}
-	</update>
+  <update id="update" parameterType="com.xxl.job.admin.model.XxlJobTenant">
+    UPDATE xxl_job_tenant
+    SET
+    tenant_name = #{tenantName},
+    description = #{description},
+    status = #{status},
+    contact_name = #{contactName},
+    contact_phone = #{contactPhone},
+    contact_email = #{contactEmail},
+    update_time = NOW()
+    WHERE id = #{id}
+  </update>
 
-	<delete id="delete" parameterType="java.util.HashMap">
-		DELETE
-		FROM xxl_job_tenant
-		WHERE id = #{id}
-	</delete>
+  <delete id="delete" parameterType="java.util.HashMap">
+    DELETE
+    FROM xxl_job_tenant
+    WHERE id = #{id}
+  </delete>
 
 </mapper>

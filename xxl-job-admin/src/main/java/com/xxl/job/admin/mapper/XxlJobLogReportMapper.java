@@ -20,9 +20,10 @@ public interface XxlJobLogReportMapper {
 
 	public int saveOrUpdate(XxlJobLogReport xxlJobLogReport);
 
-	public List<XxlJobLogReport> queryLogReport(@Param("triggerDayFrom") Date triggerDayFrom,
+	public List<XxlJobLogReport> queryLogReport(@Param("tenantId") Integer tenantId,
+												@Param("triggerDayFrom") Date triggerDayFrom,
 												@Param("triggerDayTo") Date triggerDayTo);
 
-	public XxlJobLogReport queryLogReportTotal();
+	public XxlJobLogReport queryLogReportTotal(@Param("tenantId") Integer tenantId);
 
 }

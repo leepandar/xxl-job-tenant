@@ -102,7 +102,12 @@ public class LoginController {
 		LoginInfo loginInfo = new LoginInfo(String.valueOf(xxlJobUser.getId()), UUIDTool.getSimpleUUID());
 		Response<String> result= XxlSsoHelper.loginWithCookie(loginInfo, response, ifRem);
 
-		request.getSession().setAttribute("tenantId", xxlJobUser.getTenantId());
+		// set tenantId, default to 1 if null
+		Integer userTenantId = xxlJobUser.getTenantId();
+		if (userTenantId == null) {
+			userTenantId = 1; // default tenantId
+		}
+		request.getSession().setAttribute("tenantId", userTenantId);
 
 		return Response.of(result.getCode(), result.getMsg());
 	}

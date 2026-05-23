@@ -1,5 +1,6 @@
 package com.xxl.job.admin.controller.biz;
 
+import com.xxl.job.admin.config.TenantContextHolder;
 import com.xxl.job.admin.constant.Consts;
 import com.xxl.job.admin.model.XxlJobGroup;
 import com.xxl.job.admin.model.XxlJobRegistry;
@@ -54,8 +55,8 @@ public class JobGroupController {
 													 String title) {
 
 		// page query
-		List<XxlJobGroup> list = xxlJobGroupMapper.pageList(offset, pagesize, appname, title);
-		int list_count = xxlJobGroupMapper.pageListCount(offset, pagesize, appname, title);
+		List<XxlJobGroup> list = xxlJobGroupMapper.pageList(TenantContextHolder.getTenantId(), offset, pagesize, appname, title);
+		int list_count = xxlJobGroupMapper.pageListCount(TenantContextHolder.getTenantId(), offset, pagesize, appname, title);
 
 		// package result
 		PageModel<XxlJobGroup> pageModel = new PageModel<>();
@@ -196,13 +197,13 @@ public class JobGroupController {
         }
 
 		// whether exists job
-		int count = xxlJobInfoMapper.pageListCount(0, 10, id, -1,  null, null, null);
+		int count = xxlJobInfoMapper.pageListCount(TenantContextHolder.getTenantId(),0, 10, id, -1,  null, null, null);
 		if (count > 0) {
 			return Response.ofFail( I18nUtil.getString("jobgroup_del_limit_0") );
 		}
 
         // whether only exists one group
-		List<XxlJobGroup> allList = xxlJobGroupMapper.findAll();
+		List<XxlJobGroup> allList = xxlJobGroupMapper.findAll(TenantContextHolder.getTenantId());
 		if (allList.size() == 1) {
 			return Response.ofFail( I18nUtil.getString("jobgroup_del_limit_1") );
 		}

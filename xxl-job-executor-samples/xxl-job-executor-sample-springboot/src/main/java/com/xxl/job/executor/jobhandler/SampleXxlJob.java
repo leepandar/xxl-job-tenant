@@ -37,16 +37,88 @@ public class SampleXxlJob {
 
     /**
      * 1、简单任务示例（Bean模式）
+     *
+     * 获取租户编码的方式：
+     * 1. 直接使用 XxlJobHelper.getTenantId() 获取租户ID（Integer类型）
+     * 2. 如果需要租户编码（String类型），需要通过租户ID查询租户表获取
      */
     @XxlJob("demoJobHandler")
     public void demoJobHandler() throws Exception {
         XxlJobHelper.log("XXL-JOB, Hello World.");
 
+        Integer tenantId = XxlJobHelper.getTenantId();
+        XxlJobHelper.log("当前任务所属的租户ID: {}", tenantId);
+
         for (int i = 0; i < 5; i++) {
             XxlJobHelper.log("beat at:" + i);
             TimeUnit.SECONDS.sleep(2);
         }
-        // default success
+    }
+
+
+    /**
+     * 微服务场景示例 - 在微服务中获取租户信息
+     *
+     * 在微服务环境中，通常会有自己的租户上下文管理机制。
+     * 可以将 XxlJobHelper 获取的租户ID设置到微服务的租户上下文中，
+     * 以便在 Service、Repository 等层级自动使用租户上下文。
+     */
+    @XxlJob("microserviceJobHandler")
+    public void microserviceJobHandler() throws Exception {
+        Integer tenantId = XxlJobHelper.getTenantId();
+        XxlJobHelper.log("微服务任务获取到租户ID: {}", tenantId);
+
+        if (tenantId != null) {
+            // 方式1: 如果微服务有自己的租户上下文管理器，可以在这里设置
+            // YourTenantContextHolder.setTenantId(tenantId);
+
+            // 方式2: 直接在 JobHandler 中使用租户ID进行业务操作
+            // 例如：查询该租户下的数据
+            // List<YourData> dataList = yourService.queryByTenantId(tenantId);
+
+            // 方式3: 如果需要租户编码（tenantCode），可以通过Feign调用Admin服务查询
+            // TenantDTO tenant = tenantService.getTenantById(tenantId);
+            // String tenantCode = tenant.getTenantCode();
+
+            // 方式4: 通过 JobParam 获取租户编码（需要在调度任务时传递）
+            String jobParam = XxlJobHelper.getJobParam();
+            XxlJobHelper.log("任务参数: {}", jobParam);
+
+            XxlJobHelper.log("成功获取租户信息，可以进行后续业务处理");
+        } else {
+            XxlJobHelper.log("未获取到租户ID，可能是系统任务或异常情况");
+        }
+    }
+
+
+    /**
+     * 微服务场景完整示例 - 查询租户信息
+     *
+     * 如果你的微服务需要完整的租户信息（tenantCode、tenantName等），
+     * 建议在执行器中创建租户服务，通过Feign调用Admin服务获取。
+     *
+     * 示例代码：
+     */
+    public void completeMicroserviceExample() {
+        // 1. 获取租户ID
+        Integer tenantId = XxlJobHelper.getTenantId();
+        if (tenantId == null) {
+            XxlJobHelper.log("租户ID为空");
+            return;
+        }
+
+        // 2. 方式A：通过 Feign 调用获取租户完整信息
+        // TenantDTO tenantDTO = tenantFeignClient.getTenantById(tenantId);
+        // String tenantCode = tenantDTO.getTenantCode();
+        // String tenantName = tenantDTO.getTenantName();
+
+        // 3. 方式B：如果在 JobParam 中传递了租户编码，直接解析
+        // String jobParam = XxlJobHelper.getJobParam();
+        // TenantParamDTO param = GsonTool.fromJson(jobParam, TenantParamDTO.class);
+        // String tenantCode = param.getTenantCode();
+
+        // 4. 使用租户编码进行业务操作
+        // yourBusinessService.processByTenantCode(tenantCode);
     }
 
 

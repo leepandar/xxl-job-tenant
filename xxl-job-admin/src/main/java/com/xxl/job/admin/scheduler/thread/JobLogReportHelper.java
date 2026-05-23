@@ -1,7 +1,8 @@
 package com.xxl.job.admin.scheduler.thread;
 
-import com.xxl.job.admin.scheduler.config.XxlJobAdminBootstrap;
 import com.xxl.job.admin.model.XxlJobLogReport;
+import com.xxl.job.admin.model.XxlJobTenant;
+import com.xxl.job.admin.scheduler.config.XxlJobAdminBootstrap;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -41,51 +42,61 @@ public class JobLogReportHelper {
                     // 1、log-report refresh: refresh log report in 3 days
                     try {
 
-                        for (int i = 0; i < 3; i++) {
+                        // get all tenants
+                        List<XxlJobTenant> tenants = XxlJobAdminBootstrap.getInstance().getXxlJobTenantMapper().findAll();
+                        if (tenants == null || tenants.isEmpty()) {
+                            // no tenants, skip
+                            TimeUnit.MINUTES.sleep(1);
+                            continue;
+                        }
 
-                            // today
-                            Calendar itemDay = Calendar.getInstance();
-                            itemDay.add(Calendar.DAY_OF_MONTH, -i);
-                            itemDay.set(Calendar.HOUR_OF_DAY, 0);
-                            itemDay.set(Calendar.MINUTE, 0);
-                            itemDay.set(Calendar.SECOND, 0);
-                            itemDay.set(Calendar.MILLISECOND, 0);
+                        for (XxlJobTenant tenant : tenants) {
+                            Integer tenantId = tenant.getId();
 
-                            Date todayFrom = itemDay.getTime();
+                            for (int i = 0; i < 3; i++) {
 
-                            itemDay.set(Calendar.HOUR_OF_DAY, 23);
-                            itemDay.set(Calendar.MINUTE, 59);
-                            itemDay.set(Calendar.SECOND, 59);
-                            itemDay.set(Calendar.MILLISECOND, 999);
+                                // today
+                                Calendar itemDay = Calendar.getInstance();
+                                itemDay.add(Calendar.DAY_OF_MONTH, -i);
+                                itemDay.set(Calendar.HOUR_OF_DAY, 0);
+                                itemDay.set(Calendar.MINUTE, 0);
+                                itemDay.set(Calendar.SECOND, 0);
+                                itemDay.set(Calendar.MILLISECOND, 0);
 
-                            Date todayTo = itemDay.getTime();
+                                Date todayFrom = itemDay.getTime();
 
-                            // refresh log-report every minute
-                            XxlJobLogReport xxlJobLogReport = new XxlJobLogReport();
-                            xxlJobLogReport.setTriggerDay(todayFrom);
-                            xxlJobLogReport.setRunningCount(0);
-                            xxlJobLogReport.setSucCount(0);
-                            xxlJobLogReport.setFailCount(0);
-                            xxlJobLogReport.setUpdateTime(new Date());
+                                itemDay.set(Calendar.HOUR_OF_DAY, 23);
+                                itemDay.set(Calendar.MINUTE, 59);
+                                itemDay.set(Calendar.SECOND, 59);
+                                itemDay.set(Calendar.MILLISECOND, 999);
 
-                            // fill count-data
-                            Map<String, Object> triggerCountMap = XxlJobAdminBootstrap.getInstance().getXxlJobLogMapper().findLogReport(todayFrom, todayTo);
-                            if (triggerCountMap!=null && !triggerCountMap.isEmpty()) {
-                                int triggerDayCount = triggerCountMap.containsKey("triggerDayCount")?Integer.parseInt(String.valueOf(triggerCountMap.get("triggerDayCount"))):0;
-                                int triggerDayCountRunning = triggerCountMap.containsKey("triggerDayCountRunning")?Integer.parseInt(String.valueOf(triggerCountMap.get("triggerDayCountRunning"))):0;
-                                int triggerDayCountSuc = triggerCountMap.containsKey("triggerDayCountSuc")?Integer.parseInt(String.valueOf(triggerCountMap.get("triggerDayCountSuc"))):0;
-                                int triggerDayCountFail = triggerDayCount - triggerDayCountRunning - triggerDayCountSuc;
+                                Date todayTo = itemDay.getTime();
 
-                                xxlJobLogReport.setRunningCount(triggerDayCountRunning);
-                                xxlJobLogReport.setSucCount(triggerDayCountSuc);
-                                xxlJobLogReport.setFailCount(triggerDayCountFail);
+                                // refresh log-report every minute
+                                XxlJobLogReport xxlJobLogReport = new XxlJobLogReport();
+                                xxlJobLogReport.setTenantId(tenantId);
+                                xxlJobLogReport.setTriggerDay(todayFrom);
+                                xxlJobLogReport.setRunningCount(0);
+                                xxlJobLogReport.setSucCount(0);
+                                xxlJobLogReport.setFailCount(0);
+                                xxlJobLogReport.setUpdateTime(new Date());
+
+                                // fill count-data
+                                Map<String, Object> triggerCountMap = XxlJobAdminBootstrap.getInstance().getXxlJobLogMapper().findLogReport(tenantId, todayFrom, todayTo);
+                                if (triggerCountMap!=null && !triggerCountMap.isEmpty()) {
+                                    int triggerDayCount = triggerCountMap.containsKey("triggerDayCount")?Integer.parseInt(String.valueOf(triggerCountMap.get("triggerDayCount"))):0;
+                                    int triggerDayCountRunning = triggerCountMap.containsKey("triggerDayCountRunning")?Integer.parseInt(String.valueOf(triggerCountMap.get("triggerDayCountRunning"))):0;
+                                    int triggerDayCountSuc = triggerCountMap.containsKey("triggerDayCountSuc")?Integer.parseInt(String.valueOf(triggerCountMap.get("triggerDayCountSuc"))):0;
+                                    int triggerDayCountFail = triggerDayCount - triggerDayCountRunning - triggerDayCountSuc;
+
+                                    xxlJobLogReport.setRunningCount(triggerDayCountRunning);
+                                    xxlJobLogReport.setSucCount(triggerDayCountSuc);
+                                    xxlJobLogReport.setFailCount(triggerDayCountFail);
+                                }
+
+                                // do refresh:
+                                XxlJobAdminBootstrap.getInstance().getXxlJobLogReportMapper().saveOrUpdate(xxlJobLogReport);      // 0-fail; 1-save suc; 2-update suc;
                             }
-
-                            // do refresh:
-                            XxlJobAdminBootstrap.getInstance().getXxlJobLogReportMapper().saveOrUpdate(xxlJobLogReport);      // 0-fail; 1-save suc; 2-update suc;
-                            /*if (ret < 1) {
-                                XxlJobAdminBootstrap.getInstance().getXxlJobLogReportMapper().save(xxlJobLogReport);
-                            }*/
                         }
 
                     } catch (Throwable e) {

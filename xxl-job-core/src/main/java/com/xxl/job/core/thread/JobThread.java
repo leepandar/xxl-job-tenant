@@ -113,6 +113,7 @@ public class JobThread extends Thread{
 					// log filename, like "logPath/yyyy-MM-dd/9999.log"
 					String logFileName = XxlJobFileAppender.makeLogFileName(new Date(triggerParam.getLogDateTime()), triggerParam.getLogId());
 					XxlJobContext xxlJobContext = new XxlJobContext(
+							triggerParam.getTenantId(),
 							triggerParam.getJobId(),
 							triggerParam.getExecutorParams(),
                             triggerParam.getLogId(),

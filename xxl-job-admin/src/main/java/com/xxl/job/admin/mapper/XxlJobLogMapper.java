@@ -16,14 +16,16 @@ import java.util.Map;
 public interface XxlJobLogMapper {
 
 	// exist jobId not use jobGroup, not exist use jobGroup
-	public List<XxlJobLog> pageList(@Param("offset") int offset,
+	public List<XxlJobLog> pageList(@Param("tenantId") Integer tenantId,
+									@Param("offset") int offset,
 									@Param("pagesize") int pagesize,
 									@Param("jobGroup") int jobGroup,
 									@Param("jobId") int jobId,
 									@Param("triggerTimeStart") Date triggerTimeStart,
 									@Param("triggerTimeEnd") Date triggerTimeEnd,
 									@Param("logStatus") int logStatus);
-	public int pageListCount(@Param("offset") int offset,
+	public int pageListCount(@Param("tenantId") Integer tenantId,
+							 @Param("offset") int offset,
 							 @Param("pagesize") int pagesize,
 							 @Param("jobGroup") int jobGroup,
 							 @Param("jobId") int jobId,
@@ -41,7 +43,8 @@ public interface XxlJobLogMapper {
 	
 	public int delete(@Param("jobId") int jobId);
 
-	public Map<String, Object> findLogReport(@Param("from") Date from,
+	public Map<String, Object> findLogReport(@Param("tenantId") Integer tenantId,
+											 @Param("from") Date from,
 											 @Param("to") Date to);
 
 	public List<Long> findClearLogIds(@Param("jobGroup") int jobGroup,

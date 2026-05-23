@@ -205,6 +205,7 @@ public class TriggerCallbackThread {
         for (CallbackRequest callbackParam: callbackParamList) {
             String logFileName = XxlJobFileAppender.makeLogFileName(new Date(callbackParam.getLogDateTim()), callbackParam.getLogId());
             XxlJobContext.setXxlJobContext(new XxlJobContext(
+                    null,
                     -1,
                     null,
                     -1,

@@ -12,11 +12,13 @@ import java.util.List;
 @Mapper
 public interface XxlJobUserMapper extends BaseMapper<XxlJobUser> {
 
-	public List<XxlJobUser> pageList(@Param("offset") int offset,
+	public List<XxlJobUser> pageList(@Param("tenantId") Integer tenantId,
+                                     @Param("offset") int offset,
                                      @Param("pagesize") int pagesize,
                                      @Param("username") String username,
 									 @Param("role") int role);
-	public int pageListCount(@Param("offset") int offset,
+	public int pageListCount(@Param("tenantId") Integer tenantId,
+							 @Param("offset") int offset,
 							 @Param("pagesize") int pagesize,
 							 @Param("username") String username,
 							 @Param("role") int role);

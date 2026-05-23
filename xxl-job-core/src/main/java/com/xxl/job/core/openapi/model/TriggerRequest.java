@@ -8,6 +8,9 @@ import java.io.Serializable;
 public class TriggerRequest implements Serializable{
     private static final long serialVersionUID = 42L;
 
+    // tenant info
+    private Integer tenantId;
+
     // job base info
     private int jobId;
 
@@ -127,11 +130,20 @@ public class TriggerRequest implements Serializable{
         this.broadcastTotal = broadcastTotal;
     }
 
+    public Integer getTenantId() {
+        return tenantId;
+    }
+
+    public void setTenantId(Integer tenantId) {
+        this.tenantId = tenantId;
+    }
+
 
     @Override
     public String toString() {
         return "TriggerParam{" +
-                "jobId=" + jobId +
+                "tenantId=" + tenantId +
+                ", jobId=" + jobId +
                 ", executorHandler='" + executorHandler + '\'' +
                 ", executorParams='" + executorParams + '\'' +
                 ", executorBlockStrategy='" + executorBlockStrategy + '\'' +

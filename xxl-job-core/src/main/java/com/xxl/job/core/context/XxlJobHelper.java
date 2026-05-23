@@ -21,6 +21,20 @@ public class XxlJobHelper {
     // ---------------------- job info ----------------------
 
     /**
+     * current TenantId
+     *
+     * @return tenantId
+     */
+    public static Integer getTenantId() {
+        XxlJobContext xxlJobContext = XxlJobContext.getXxlJobContext();
+        if (xxlJobContext == null) {
+            return null;
+        }
+
+        return xxlJobContext.getTenantId();
+    }
+
+    /**
      * current JobId
      *
      * @return jobId

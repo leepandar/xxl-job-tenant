@@ -201,6 +201,8 @@ public class XxlJobAdminBootstrap implements InitializingBean, DisposableBean {
     @Resource
     private XxlJobLockMapper xxlJobLockMapper;
     @Resource
+    private XxlJobTenantMapper xxlJobTenantMapper;
+    @Resource
     private JavaMailSender mailSender;
     /*@Resource
     private DataSource dataSource;*/
@@ -283,6 +285,10 @@ public class XxlJobAdminBootstrap implements InitializingBean, DisposableBean {
 
     public XxlJobLockMapper getXxlJobLockMapper() {
         return xxlJobLockMapper;
+    }
+
+    public XxlJobTenantMapper getXxlJobTenantMapper() {
+        return xxlJobTenantMapper;
     }
 
     public JavaMailSender getMailSender() {
