@@ -124,12 +124,14 @@
 
   <insert id="save" parameterType="com.xxl.job.admin.model.XxlJobLog" useGeneratedKeys="true" keyProperty="id">
     INSERT INTO xxl_job_log (
+    `tenant_id`,
     `job_group`,
     `job_id`,
     `trigger_time`,
     `trigger_code`,
     `handle_code`
     ) VALUES (
+    #{tenantId},
     #{jobGroup},
     #{jobId},
     #{triggerTime},

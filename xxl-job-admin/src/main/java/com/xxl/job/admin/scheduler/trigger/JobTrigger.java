@@ -146,6 +146,7 @@ public class JobTrigger {
 
         // 1、save log-id
         XxlJobLog jobLog = new XxlJobLog();
+        jobLog.setTenantId(jobInfo.getTenantId());
         jobLog.setJobGroup(jobInfo.getJobGroup());
         jobLog.setJobId(jobInfo.getId());
         jobLog.setTriggerTime(triggerTime);
